@@ -10,6 +10,7 @@ class Poll(BaseModel): # С помощью BaseModel проверяю входя
     description: str
 
 polls = [] # Временное хранилище (потом SQL)
+next_poll_id = 1
 
 # Главная страница
 @app.get("/")
@@ -17,15 +18,18 @@ def home():
     return {"message": "Система опросов и голосований работает!"}
 
 # Создание нового опроса
-@app.post("/polls") # POST-запрос обычно нужен для создания новых объектов
+@app.post("/polls")
 def create_poll(poll: Poll):
+    global next_poll_id
+
     new_poll = {
-        "id": len(polls) + 1,
+        "id": next_poll_id,
         "title": poll.title,
         "description": poll.description
     }
 
     polls.append(new_poll)
+    next_poll_id += 1
 
     return new_poll
 
@@ -55,6 +59,23 @@ def update_poll(poll_id: int, updated_poll: Poll):
             poll["description"] = updated_poll.description
 
             return poll
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
+
+# Удаление опроса
+@app.delete("/polls/{poll_id}")
+def delete_poll(poll_id: int):
+    for index, poll in enumerate(polls): # enumerate дает одновременно и индекс, и сам опрос
+        if poll["id"] == poll_id:
+            deleted_poll = polls.pop(index)
+
+            return {
+                "message": "Опрос успешно удалён",
+                "deleted_poll": deleted_poll
+            }
 
     raise HTTPException(
         status_code=404,
