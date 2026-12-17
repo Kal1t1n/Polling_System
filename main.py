@@ -45,3 +45,18 @@ def get_poll(poll_id: int):
         status_code=404,
         detail="Опрос не найден"
     )
+
+# Редактирование опроса
+@app.put("/polls/{poll_id}")
+def update_poll(poll_id: int, updated_poll: Poll):
+    for poll in polls:
+        if poll["id"] == poll_id:
+            poll["title"] = updated_poll.title
+            poll["description"] = updated_poll.description
+
+            return poll
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
