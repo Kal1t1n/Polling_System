@@ -28,3 +28,8 @@ def create_poll(poll: Poll):
     polls.append(new_poll)
 
     return new_poll
+
+# Получение списка всех опросов
+@app.get("/polls")
+def get_polls():
+    return polls
