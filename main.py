@@ -1,0 +1,30 @@
+from fastapi import FastAPI
+from pydantic import BaseModel
+
+# Само приложение
+app = FastAPI()
+
+# Модель данных опроса
+class Poll(BaseModel): # С помощью BaseModel проверяю входящие данные
+    title: str
+    description: str
+
+polls = [] # Временное хранилище (потом SQL)
+
+# Главная страница
+@app.get("/")
+def home():
+    return {"message": "Система опросов и голосований работает!"}
+
+# Создание нового опроса
+@app.post("/polls") # POST-запрос обычно нужен для создания новых объектов
+def create_poll(poll: Poll):
+    new_poll = {
+        "id": len(polls) + 1,
+        "title": poll.title,
+        "description": poll.description
+    }
+
+    polls.append(new_poll)
+
+    return new_poll
