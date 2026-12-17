@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 # Само приложение
@@ -33,3 +33,15 @@ def create_poll(poll: Poll):
 @app.get("/polls")
 def get_polls():
     return polls
+
+# Получение опроса по ID
+@app.get("/polls/{poll_id}")
+def get_poll(poll_id: int):
+    for poll in polls:
+        if poll["id"] == poll_id:
+            return poll
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
