@@ -144,3 +144,40 @@ def create_vote(poll_id: int, option_id: int):
         status_code=404,
         detail="Опрос не найден"
     )
+
+# Получение результатов голосования
+@app.get("/polls/{poll_id}/results")
+def get_poll_results(poll_id: int):
+    for poll in polls:
+        if poll["id"] == poll_id:
+
+            results = []
+            total_votes = 0
+
+            for option in poll["options"]:
+                option_votes = 0
+
+                for vote in votes:
+                    if (vote["poll_id"] == poll_id
+                            and vote["option_id"] == option["id"]):
+                        option_votes += 1
+
+                total_votes += option_votes
+
+                results.append({
+                    "option_id": option["id"],
+                    "text": option["text"],
+                    "votes": option_votes
+                })
+
+            return {
+                "poll_id": poll_id,
+                "title": poll["title"],
+                "total_votes": total_votes,
+                "results": results
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
