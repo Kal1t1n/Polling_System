@@ -16,6 +16,8 @@ class PollOption(BaseModel):
 polls = [] # Временное хранилище (потом SQL)
 next_poll_id = 1
 next_option_id = 1
+votes = [] # Временное хранилище голосов
+next_vote_id = 1 # Счётчик ID голосов
 
 # Главная страница
 @app.get("/")
@@ -105,6 +107,38 @@ def create_option(poll_id: int, option: PollOption):
             next_option_id += 1
 
             return new_option
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
+
+# Голосование за вариант ответа
+@app.post("/polls/{poll_id}/options/{option_id}/vote")
+def create_vote(poll_id: int, option_id: int):
+    global next_vote_id
+
+    for poll in polls:
+        if poll["id"] == poll_id:
+
+            for option in poll["options"]:
+                if option["id"] == option_id:
+
+                    new_vote = {
+                        "id": next_vote_id,
+                        "poll_id": poll_id,
+                        "option_id": option_id
+                    }
+
+                    votes.append(new_vote)
+                    next_vote_id += 1
+
+                    return new_vote
+
+            raise HTTPException(
+                status_code=404,
+                detail="Вариант ответа не найден"
+            )
 
     raise HTTPException(
         status_code=404,
