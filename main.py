@@ -9,8 +9,13 @@ class Poll(BaseModel): # С помощью BaseModel проверяю входя
     title: str
     description: str
 
+# Модель данных варианта ответа
+class PollOption(BaseModel):
+    text: str
+
 polls = [] # Временное хранилище (потом SQL)
 next_poll_id = 1
+next_option_id = 1
 
 # Главная страница
 @app.get("/")
@@ -25,7 +30,8 @@ def create_poll(poll: Poll):
     new_poll = {
         "id": next_poll_id,
         "title": poll.title,
-        "description": poll.description
+        "description": poll.description,
+        "options": []
     }
 
     polls.append(new_poll)
@@ -76,6 +82,29 @@ def delete_poll(poll_id: int):
                 "message": "Опрос успешно удалён",
                 "deleted_poll": deleted_poll
             }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Опрос не найден"
+    )
+
+# Добавление ответа к опросу
+@app.post("/polls/{poll_id}/options")
+def create_option(poll_id: int, option: PollOption):
+    global next_option_id
+
+    for poll in polls:
+        if poll["id"] == poll_id:
+            new_option = {
+                "id": next_option_id,
+                "poll_id": poll_id,
+                "text": option.text
+            }
+
+            poll["options"].append(new_option)
+            next_option_id += 1
+
+            return new_option
 
     raise HTTPException(
         status_code=404,
